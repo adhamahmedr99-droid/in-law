@@ -6,6 +6,7 @@ import '../core/settings/settings.dart';
 import '../core/theme/app_theme.dart';
 import '../core/widgets/logo.dart';
 import '../features/auth/auth_controller.dart';
+import '../features/careers/careers_page.dart';
 import '../features/community/community_page.dart';
 import '../features/dashboard/dashboard_page.dart';
 import '../features/directory/directory_page.dart';
@@ -72,6 +73,8 @@ class _InLawAppState extends State<InLawApp> {
         return const CommunityPage();
       case 'messages':
         return const MessagesPage();
+      case 'careers':
+        return const CareersPage();
       default:
         return StatusPage(section: s);
     }
