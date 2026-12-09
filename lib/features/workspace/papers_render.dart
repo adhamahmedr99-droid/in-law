@@ -67,11 +67,7 @@ const _css = '''
 .bar{text-align:center;padding:8px;font-family:sans-serif}.bar button{font-size:15px;padding:8px 18px;cursor:pointer}
 @page{size:A4;margin:11mm 14mm 10mm}
 *{box-sizing:border-box}
-@font-face{font-family:'Amiri';src:url('FONTBASEAmiri-Regular.ttf') format('truetype');font-weight:400;font-display:block}
-@font-face{font-family:'Amiri';src:url('FONTBASEAmiri-Bold.ttf') format('truetype');font-weight:700;font-display:block}
-@font-face{font-family:'PlexArabic';src:url('FONTBASEIBMPlexSansArabic-Regular.ttf') format('truetype');font-weight:400;font-display:block}
-@font-face{font-family:'PlexArabic';src:url('FONTBASEIBMPlexSansArabic-SemiBold.ttf') format('truetype');font-weight:600;font-display:block}
-body{margin:0;background:#e9e6df;font-family:"Amiri","PlexArabic","Traditional Arabic","Noto Naskh Arabic",serif;color:#1b1b1b}
+body{margin:0;background:#e9e6df;font-family:"Amiri","Traditional Arabic","Noto Naskh Arabic","PlexArabic",serif;color:#1b1b1b}
 .sheet{width:210mm;min-height:297mm;background:#fff;margin:8px auto;padding:11mm 14mm 10mm;font-size:11pt;line-height:1.75}
 .sheet-head{display:flex;align-items:flex-start;gap:6mm;border-bottom:2px solid #1b1b1b;padding-bottom:3mm;margin-bottom:3mm}
 .office{flex:1;text-align:center;font-size:10.5pt;line-height:1.6}
@@ -249,7 +245,5 @@ String renderPaperHtml(Map<String, dynamic> t, Map<String, String> draft, Map<St
         html.write(sign(b));
     }
   }
-  final fontBase = Uri.base.resolve('assets/assets/fonts/').toString();
-  final css = _css.replaceAll('FONTBASE', fontBase);
-  return '<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><style>$css</style></head><body>${standalone ? '<div class="bar"><button onclick="print()">طباعة / حفظ PDF</button></div>' : ''}<div class="sheet">$html</div><script>function f(){var w=innerWidth;document.body.style.zoom=w<830?(w-16)/794:1}f();addEventListener("resize",f);addEventListener("beforeprint",function(){document.body.style.zoom=1});addEventListener("afterprint",f)</script></body></html>';
+  return '<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><style>$_css</style></head><body>${standalone ? '<div class="bar"><button onclick="print()">طباعة / حفظ PDF</button></div>' : ''}<div class="sheet">$html</div><script>function f(){var w=innerWidth;document.body.style.zoom=w<830?(w-16)/794:1}f();addEventListener("resize",f);addEventListener("beforeprint",function(){document.body.style.zoom=1});addEventListener("afterprint",f)</script></body></html>';
 }

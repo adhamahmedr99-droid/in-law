@@ -291,7 +291,16 @@ class _PapersTabState extends State<PapersTab> {
             if (f['hint'] != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('${f['hint']}', style: t.bodySmall)),
           ],
         ],
-        if (tpl['formNote'] != null) Text('${tpl['formNote']}'.replaceAll(RegExp(r'<[^>]*>'), ''), style: t.bodySmall),
+        if (tpl['formNote'] != null)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.only(top: 4, bottom: 6),
+            child: Text(
+              '${tpl['formNote']}'.replaceAll(RegExp(r'<[^>]*>'), ''),
+              style: t.bodyMedium?.copyWith(height: 1.9, letterSpacing: 0.2),
+              textDirection: TextDirection.rtl,
+            ),
+          ),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
           FilledButton.icon(
