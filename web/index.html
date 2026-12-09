@@ -24,6 +24,7 @@
     #splash .bar i{display:block;width:40%;height:100%;background:#C5A46D;animation:slide 1.2s ease-in-out infinite}
     @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
     @media (prefers-reduced-motion:reduce){#splash .bar i{animation:none;width:100%}#splash{transition:none}}
+    #slow{display:none;margin-top:24px;font:15px/1.7 system-ui,sans-serif;text-align:center;max-width:320px;color:#A3ABB9}
     #err{display:none;margin-top:24px;font:15px/1.7 system-ui,sans-serif;text-align:center;max-width:320px;color:#F3F0E9}
   </style>
 </head>
@@ -36,6 +37,7 @@
       <rect x="20" y="80.5" width="60" height="4" fill="#C5A46D"/>
     </svg>
     <div class="bar"><i></i></div>
+    <div id="slow">ما زال التطبيق يُحمَّل. هذا يستغرق وقتاً على الاتصال البطيء، فلا تغلق الصفحة.<br>Still loading. This takes a moment on a slow connection, please keep this page open.</div>
     <div id="err">تعذر تحميل التطبيق. تحقق من الاتصال ثم أعد تحميل الصفحة.<br>The app could not load. Check your connection and reload.</div>
   </div>
   <script>
@@ -43,13 +45,22 @@
       var s = document.getElementById('splash'); s.classList.add('hide');
       setTimeout(function(){ s.remove(); }, 500);
     });
+    // Never claim failure while loading. Slow-connection note after 15s; error only on a real load failure.
     setTimeout(function () {
+      var m = document.getElementById('slow');
+      if (m && document.getElementById('splash')) m.style.display = 'block';
+    }, 15000);
+    window.addEventListener('error', function (e) {
+      var t = e.target;
+      if (t && t.tagName === 'SCRIPT') showErr();
+    }, true);
+    function showErr() {
       var s = document.getElementById('splash');
-      if (s && !s.classList.contains('hide')) {
-        s.querySelector('.bar').style.display = 'none';
-        document.getElementById('err').style.display = 'block';
-      }
-    }, 30000);
+      if (!s) return;
+      s.querySelector('.bar').style.display = 'none';
+      document.getElementById('slow').style.display = 'none';
+      document.getElementById('err').style.display = 'block';
+    }
   </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
