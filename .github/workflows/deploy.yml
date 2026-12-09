@@ -22,8 +22,8 @@ jobs:
           tar xzf inlaw-src.tar.gz
           rm inlaw-src.tar.gz
           mkdir -p assets/fonts
-          for f in ibmplexsansarabic/IBMPlexSansArabic-Regular ibmplexsansarabic/IBMPlexSansArabic-Medium ibmplexsansarabic/IBMPlexSansArabic-SemiBold amiri/Amiri-Regular amiri/Amiri-Bold; do
-            curl -fsSL -o assets/fonts/$(basename $f).ttf https://raw.githubusercontent.com/google/fonts/main/ofl/$f.ttf
+          for f in ibmplexsansarabic/IBMPlexSansArabic-Regular ibmplexsansarabic/IBMPlexSansArabic-Medium ibmplexsansarabic/IBMPlexSansArabic-SemiBold amiri/Amiri-Bold; do
+            [ -f assets/fonts/$(basename $f).ttf ] || curl -fsSL -o assets/fonts/$(basename $f).ttf https://raw.githubusercontent.com/google/fonts/main/ofl/$f.ttf
           done
           git config user.name "in-law-bot"
           git config user.email "in-law-bot@users.noreply.github.com"
