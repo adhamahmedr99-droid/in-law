@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="in law. The Professional Network for Legal Minds. الشبكة المهنية للعقول القانونية.">
+  <meta name="theme-color" content="#101C2C">
+  <meta property="og:title" content="in law">
+  <meta property="og:description" content="The Professional Network for Legal Minds">
+  <meta property="og:image" content="social-card.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="in law">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <title>in law</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html,body{margin:0;height:100%;background:#101C2C}
+    #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#101C2C;color:#F3F0E9;font-family:Georgia,serif;transition:opacity .35s ease;z-index:10}
+    #splash.hide{opacity:0;pointer-events:none}
+    #splash svg{width:84px;height:84px}
+    #splash .bar{margin-top:28px;width:96px;height:2px;background:#2A3F5C;overflow:hidden;border-radius:2px}
+    #splash .bar i{display:block;width:40%;height:100%;background:#C5A46D;animation:slide 1.2s ease-in-out infinite}
+    @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+    @media (prefers-reduced-motion:reduce){#splash .bar i{animation:none;width:100%}#splash{transition:none}}
+    #err{display:none;margin-top:24px;font:15px/1.7 system-ui,sans-serif;text-align:center;max-width:320px;color:#F3F0E9}
+  </style>
+</head>
+<body>
+  <div id="splash" role="status" aria-label="Loading">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <rect x="23.5" y="43" width="7" height="33" fill="#F3F0E9"/>
+      <circle cx="27" cy="28" r="6.2" fill="#C5A46D"/>
+      <path d="M47 76V56a13 13 0 0 1 26 0V76" fill="none" stroke="#F3F0E9" stroke-width="8.5"/>
+      <rect x="20" y="80.5" width="60" height="4" fill="#C5A46D"/>
+    </svg>
+    <div class="bar"><i></i></div>
+    <div id="err">تعذر تحميل التطبيق. تحقق من الاتصال ثم أعد تحميل الصفحة.<br>The app could not load. Check your connection and reload.</div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var s = document.getElementById('splash'); s.classList.add('hide');
+      setTimeout(function(){ s.remove(); }, 500);
+    });
+    setTimeout(function () {
+      var s = document.getElementById('splash');
+      if (s && !s.classList.contains('hide')) {
+        s.querySelector('.bar').style.display = 'none';
+        document.getElementById('err').style.display = 'block';
+      }
+    }, 30000);
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
