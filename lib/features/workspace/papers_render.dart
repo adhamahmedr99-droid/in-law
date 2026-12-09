@@ -106,9 +106,12 @@ ol.reqs>li::before{content:attr(data-ord);position:absolute;inset-inline-start:0
 @media print{.bar{display:none}body{background:#fff}.sheet{width:auto;min-height:0;padding:0;margin:0}.stamp{display:none}h2.sec{break-after:avoid}ol.paras>li,ol.reqs>li,.clause,.sign,.sign-grid{break-inside:avoid}}
 ''';
 
-String renderPaperHtml(Map<String, dynamic> t, Map<String, String> draft, Map<String, String> office, {bool standalone = false}) {
+/// Every field value for a template, with defaults filled in and every
+/// {{placeholder}} already substituted, including a default that refers to
+/// another field ("مطالبة بمبلغ {{amount}}"). Both the editor and the printed
+/// sheet read from this, so neither can show a raw placeholder.
+Map<String, String> paperValues(Map<String, dynamic> t, Map<String, String> draft, Map<String, String> office) {
   String val(String k) => draft[k] ?? fieldDefault(t, k);
-  String ov(String k) => office[k] ?? '';
   final v = <String, String>{};
   for (final f in _l(t['fields'])) {
     v['${f['key']}'] = val('${f['key']}');
@@ -119,10 +122,8 @@ String renderPaperHtml(Map<String, dynamic> t, Map<String, String> draft, Map<St
     }
   }
   for (final k in officeKeys) {
-    v[k] = ov(k);
+    v[k] = office[k] ?? '';
   }
-  // Values can refer to other values (a default that says "{{amount}}"), so
-  // resolve the map against itself before anything is printed.
   for (var pass = 0; pass < 6; pass++) {
     var changed = false;
     for (final k in v.keys.toList()) {
@@ -135,6 +136,13 @@ String renderPaperHtml(Map<String, dynamic> t, Map<String, String> draft, Map<St
     }
     if (!changed) break;
   }
+  return v;
+}
+
+String renderPaperHtml(Map<String, dynamic> t, Map<String, String> draft, Map<String, String> office, {bool standalone = false}) {
+  String val(String k) => draft[k] ?? fieldDefault(t, k);
+  String ov(String k) => office[k] ?? '';
+  final v = paperValues(t, draft, office);
 
   final on = ov('officeName'), ln = ov('lawyerName'), gt = ov('gradeText'), sn = ov('syndNo'), sname = ov('syndName'), oa = ov('officeAddr');
   final lines = StringBuffer();

@@ -202,6 +202,9 @@ class _PapersTabState extends State<PapersTab> {
     final tpl = cur!;
     final cats = categoryOrder.where((c) => papers!.any((p) => p['category'] == c)).toList();
     final inCat = papers!.where((p) => p['category'] == tpl['category']).toList();
+    // Defaults with their placeholders already substituted, so the editor
+    // shows the real text ("مطالبة بمبلغ 250,000") and never {{amount}}.
+    final pv = paperValues(tpl, draft, office);
     List<Map<String, dynamic>> l(Object? v) => v is List ? [for (final e in v) Map<String, dynamic>.from(e as Map)] : [];
 
     Widget form = HoverCard(
@@ -262,7 +265,7 @@ class _PapersTabState extends State<PapersTab> {
         if (l(tpl['fields']).any((f) => f['group'] == 'head')) ...[
           Padding(padding: const EdgeInsets.only(top: 6, bottom: 8), child: Text('${tpl['headTitle'] ?? 'بيانات الورقة'}', style: t.titleSmall)),
           for (final f in l(tpl['fields']).where((f) => f['group'] == 'head'))
-            _input('${f['label']}', draft['${f['key']}'] ?? fieldDefault(tpl, '${f['key']}'), (v) => draft['${f['key']}'] = v,
+            _input('${f['label']}', draft['${f['key']}'] ?? pv['${f['key']}'] ?? '', (v) => draft['${f['key']}'] = v,
                 lines: f['type'] == 'textarea' ? 3 : 1, key: ValueKey('${tpl['id']}-${f['key']}')),
         ],
         if (l(tpl['parties']).isNotEmpty) ...[
@@ -276,14 +279,14 @@ class _PapersTabState extends State<PapersTab> {
               ['nidKey', 'nidLabel', 'الرقم القومي', 'National ID'],
             ])
               if (p[k[0]] != null)
-                _input('${p[k[1]] ?? k[2]}', draft['${p[k[0]]}'] ?? fieldDefault(tpl, '${p[k[0]]}'), (v) => draft['${p[k[0]]}'] = v,
+                _input('${p[k[1]] ?? k[2]}', draft['${p[k[0]]}'] ?? pv['${p[k[0]]}'] ?? '', (v) => draft['${p[k[0]]}'] = v,
                     key: ValueKey('${tpl['id']}-${p[k[0]]}')),
           ],
         ],
         if (l(tpl['fields']).any((f) => f['group'] == 'body')) ...[
           Padding(padding: const EdgeInsets.only(top: 6, bottom: 8), child: Text(context.tr('نصوص الورقة. كل سطر فقرة.', 'Paper text. Each line is a paragraph.'), style: t.titleSmall)),
           for (final f in l(tpl['fields']).where((f) => f['group'] == 'body')) ...[
-            _input('${f['label']}', draft['${f['key']}'] ?? fieldDefault(tpl, '${f['key']}'), (v) => draft['${f['key']}'] = v,
+            _input('${f['label']}', draft['${f['key']}'] ?? pv['${f['key']}'] ?? '', (v) => draft['${f['key']}'] = v,
                 lines: (f['rows'] as num?)?.toInt() ?? 6, key: ValueKey('${tpl['id']}-${f['key']}')),
             if (f['hint'] != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('${f['hint']}', style: t.bodySmall)),
           ],
