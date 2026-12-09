@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common.dart';
 import '../auth/auth_controller.dart';
 import 'models.dart';
+import 'local_store.dart';
 import 'pick_file.dart';
 import 'repo.dart';
 
@@ -64,7 +65,7 @@ class _ClientsTabState extends State<ClientsTab> {
         }
         if (!snap.hasData) return const Skeleton(height: 120);
         final all = sortForChase(snap.data!);
-        final narrow = MediaQuery.sizeOf(context).width < 900;
+        final narrow = MediaQuery.sizeOf(context).width < 1150;
         final list = _list(context, all);
         if (_sel != null && !_isNew && !all.any((c) => c.id == _sel!.id)) _sel = null;
         final detail = _sel == null
@@ -134,8 +135,14 @@ class _ClientsTabState extends State<ClientsTab> {
         OutlinedButton.icon(
             onPressed: () => _import(context, all),
             icon: const Icon(Icons.upload_file, size: 18),
-            label: Text(context.tr('استيراد', 'Import'))),
+            label: Text(context.tr('استيراد ملف', 'Import file'))),
       ]),
+      Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+              onPressed: () => _import(context, all, old: true),
+              icon: const Icon(Icons.history, size: 18),
+              label: Text(context.tr('استيراد من الأداة القديمة في هذا المتصفح', 'Import from the old tool in this browser')))),
       const SizedBox(height: 10),
       for (final cl in all)
         Padding(
@@ -169,10 +176,15 @@ class _ClientsTabState extends State<ClientsTab> {
     ]);
   }
 
-  Future<void> _import(BuildContext context, List<Client> existing) async {
+  Future<void> _import(BuildContext context, List<Client> existing, {bool old = false}) async {
     String? text;
     try {
-      text = await pickTextFile();
+      text = old ? readLocal('lawyer_fees_v1') : await pickTextFile();
+      if (old && text == null) {
+        if (!context.mounted) return;
+        _snack(context, context.tr('لا توجد بيانات أتعاب من الأداة القديمة في هذا المتصفح.', 'No fees data from the old tool in this browser.'));
+        return;
+      }
     } catch (_) {
       if (!context.mounted) return;
       _snack(context, context.tr('تعذّرت قراءة الملف.', 'Could not read the file.'));
