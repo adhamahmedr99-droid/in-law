@@ -15,7 +15,7 @@ jobs:
         shell: bash
         run: |
           if [ -f inlaw-src.b64 ]; then
-            base64 -d inlaw-src.b64 > inlaw-src.tar.gz
+            tr -d '\r' < inlaw-src.b64 | base64 -d > inlaw-src.tar.gz
             tar xzf inlaw-src.tar.gz
             rm inlaw-src.tar.gz
           fi
