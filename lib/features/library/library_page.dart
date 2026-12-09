@@ -3,11 +3,18 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common.dart';
+import '../workspace/clients_tab.dart';
 
 const papersUrl = 'https://adhamahmedr99-droid.github.io/lawyer-papers/';
 
-class LibraryPage extends StatelessWidget {
+class LibraryPage extends StatefulWidget {
   const LibraryPage({super.key});
+  @override
+  State<LibraryPage> createState() => _LibraryPageState();
+}
+
+class _LibraryPageState extends State<LibraryPage> {
+  int tab = 0;
 
   Future<void> _open() => launchUrl(Uri.parse(papersUrl), webOnlyWindowName: '_blank');
 
@@ -19,7 +26,16 @@ class LibraryPage extends StatelessWidget {
       title: context.tr('المكتبة القانونية', 'Legal Library'),
       subtitle: context.tr('الأوراق القانونية وتتبع الأتعاب، تعمل الآن.', 'Legal papers and fee tracking, working now.'),
       children: [
-        HoverCard(
+        SegmentedButton<int>(
+          segments: [
+            ButtonSegment(value: 0, label: Text(context.tr('العملاء والأتعاب', 'Clients and fees'))),
+            ButtonSegment(value: 1, label: Text(context.tr('الأوراق القانونية', 'Legal papers'))),
+          ],
+          selected: {tab},
+          onSelectionChanged: (v) => setState(() => tab = v.first),
+        ),
+        if (tab == 0) const ClientsTab(),
+        if (tab == 1) HoverCard(
           padding: const EdgeInsets.all(22),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
@@ -42,9 +58,9 @@ class LibraryPage extends StatelessWidget {
             ),
           ]),
         ),
-        Text(
-            context.tr('دمجها داخل التطبيق نفسه مخطط في المرحلة 4 مع حفظ حسابي آمن.',
-                'Building it into this app, with saving to your account, is planned for Phase 4.'),
+        if (tab == 1) Text(
+            context.tr('دمج الأوراق الـ57 داخل التطبيق هو الخطوة التالية. العملاء والأتعاب أعلاه مدمجون فعلاً.',
+                'Building the 57 papers into this app is the next step. Clients and fees above are already built in.'),
             style: t.bodySmall),
       ],
     );
