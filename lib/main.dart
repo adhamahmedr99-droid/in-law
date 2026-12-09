@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'app/app.dart';
 import 'core/settings/settings.dart';
 import 'core/theme/app_theme.dart';
+import 'features/auth/auth_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,5 +18,7 @@ Future<void> main() async {
         ),
       );
   final settings = await SettingsController.load();
-  runApp(InLawApp(settings: settings));
+  final auth = AuthController();
+  runApp(InLawApp(settings: settings, auth: auth));
+  auth.init();
 }

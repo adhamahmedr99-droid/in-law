@@ -47,10 +47,10 @@ const sections = <AppSection>[
     path: '/directory',
     icon: Icons.groups_2_outlined,
     title: T('دليل المحامين', 'Lawyers Directory'),
-    summary: T('ابحث عن زملاء المهنة حسب التخصص والمحافظة.',
-        'Find colleagues by specialization and governorate.'),
+    summary: T('ابحث بالاسم أو التخصص أو المحافظة بين من نشروا ملفاتهم.',
+        'Search by name, specialization or governorate among members who published a profile.'),
     phase: 1,
-    status: SectionStatus.notBuilt,
+    status: SectionStatus.live,
     planned: [
       T('بحث بالتخصص والمحافظة وسنوات الخبرة', 'Search by specialization, governorate and experience'),
       T('ملف عام لكل محامٍ برابط خاص به', 'A public profile for every lawyer with its own link'),
@@ -121,7 +121,7 @@ const sections = <AppSection>[
     title: T('ملفي المهني', 'My Professional Profile'),
     summary: T('هويتك المهنية كما يراها زملاؤك.', 'Your professional identity as colleagues see it.'),
     phase: 1,
-    status: SectionStatus.notBuilt,
+    status: SectionStatus.live,
     planned: [
       T('التخصصات والخبرة والمؤهلات والمنشورات', 'Specializations, experience, qualifications and publications'),
       T('تسجيل منفصل للمحامين وطلبة الحقوق', 'Separate sign-up for lawyers and law students'),

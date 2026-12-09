@@ -5,7 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../core/settings/settings.dart';
 import '../core/theme/app_theme.dart';
 import '../core/widgets/logo.dart';
+import '../features/auth/auth_controller.dart';
 import '../features/dashboard/dashboard_page.dart';
+import '../features/directory/directory_page.dart';
+import '../features/profile/profile_page.dart';
 import '../features/library/library_page.dart';
 import '../features/sections.dart';
 import '../features/settings/settings_page.dart';
@@ -13,8 +16,9 @@ import '../features/shell/app_shell.dart';
 import '../features/status/status_page.dart';
 
 class InLawApp extends StatefulWidget {
-  const InLawApp({super.key, required this.settings});
+  const InLawApp({super.key, required this.settings, required this.auth});
   final SettingsController settings;
+  final AuthController auth;
 
   @override
   State<InLawApp> createState() => _InLawAppState();
@@ -25,7 +29,9 @@ class _InLawAppState extends State<InLawApp> {
 
   @override
   Widget build(BuildContext context) {
-    return SettingsScope(
+    return AuthScope(
+      controller: widget.auth,
+      child: SettingsScope(
       controller: widget.settings,
       child: ListenableBuilder(
         listenable: widget.settings,
@@ -45,7 +51,7 @@ class _InLawAppState extends State<InLawApp> {
           ],
         ),
       ),
-    );
+    ));
   }
 
   Widget _page(AppSection s) {
@@ -54,6 +60,10 @@ class _InLawAppState extends State<InLawApp> {
         return const DashboardPage();
       case 'library':
         return const LibraryPage();
+      case 'profile':
+        return const ProfilePage();
+      case 'directory':
+        return const DirectoryPage();
       case 'settings':
         return const SettingsPage();
       default:

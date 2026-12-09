@@ -5,6 +5,7 @@ import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/logo.dart';
 import '../sections.dart';
+import '../auth/auth_controller.dart';
 
 const _phoneBreak = 700.0;
 const _wideBreak = 1100.0;
@@ -117,6 +118,11 @@ class _TopBar extends StatelessWidget {
           tooltip: dark ? context.tr('المظهر الفاتح', 'Light mode') : context.tr('المظهر الداكن', 'Dark mode'),
           onPressed: () => s.setTheme(dark ? ThemeMode.light : ThemeMode.dark),
           icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
+        ),
+        IconButton(
+          tooltip: context.auth.user == null ? context.tr('تسجيل الدخول', 'Sign in') : context.tr('حسابي', 'My account'),
+          onPressed: () => context.go('/profile'),
+          icon: Icon(context.auth.user == null ? Icons.person_outline : Icons.account_circle),
         ),
         IconButton(
           tooltip: context.tr('الإشعارات', 'Notifications'),
