@@ -38,15 +38,28 @@ String fieldDefault(Map t, String key) {
   return '';
 }
 
-String _resolve(String s, Map<String, String> v) => s.replaceAllMapped(RegExp(r'\{\{\s*([\w-]+)\s*\}\}'), (m) {
+final _ph = RegExp(r'\{\{\s*([^{}]*?)\s*\}\}');
+
+/// Replaces every {{key}} with its value. A value may itself contain
+/// placeholders (a field default like "مطالبة بمبلغ {{amount}}"), so this
+/// repeats until nothing changes. Anything still unresolved becomes a dotted
+/// blank a lawyer can fill by hand, never a raw {{...}}.
+String _resolve(String s, Map<String, String> v) {
+  var out = s;
+  for (var i = 0; i < 6; i++) {
+    final next = out.replaceAllMapped(_ph, (m) {
       final x = v[m[1]];
-      return (x == null || x.isEmpty) ? '............' : x;
+      return (x == null || x.trim().isEmpty) ? '............' : x;
     });
-String _deep(Object? s, Map<String, String> v) {
-  var out = _resolve('${s ?? ''}', v);
-  if (out.contains('{{')) out = _resolve(out, v);
-  return out;
+    if (next == out) break;
+    out = next;
+  }
+  // Safety net: any placeholder left over (unknown key, stray braces) is a
+  // blank, never printed raw.
+  return out.replaceAllMapped(_ph, (_) => '............');
 }
+
+String _deep(Object? s, Map<String, String> v) => _resolve('${s ?? ''}', v);
 
 List<String> _lines(String s) => s.split(RegExp(r'\r?\n')).map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
 
@@ -54,7 +67,11 @@ const _css = '''
 .bar{text-align:center;padding:8px;font-family:sans-serif}.bar button{font-size:15px;padding:8px 18px;cursor:pointer}
 @page{size:A4;margin:11mm 14mm 10mm}
 *{box-sizing:border-box}
-body{margin:0;background:#e9e6df;font-family:"Amiri","Traditional Arabic","Noto Naskh Arabic",serif;color:#1b1b1b}
+@font-face{font-family:'Amiri';src:url('FONTBASEAmiri-Regular.ttf') format('truetype');font-weight:400;font-display:block}
+@font-face{font-family:'Amiri';src:url('FONTBASEAmiri-Bold.ttf') format('truetype');font-weight:700;font-display:block}
+@font-face{font-family:'PlexArabic';src:url('FONTBASEIBMPlexSansArabic-Regular.ttf') format('truetype');font-weight:400;font-display:block}
+@font-face{font-family:'PlexArabic';src:url('FONTBASEIBMPlexSansArabic-SemiBold.ttf') format('truetype');font-weight:600;font-display:block}
+body{margin:0;background:#e9e6df;font-family:"Amiri","PlexArabic","Traditional Arabic","Noto Naskh Arabic",serif;color:#1b1b1b}
 .sheet{width:210mm;min-height:297mm;background:#fff;margin:8px auto;padding:11mm 14mm 10mm;font-size:11pt;line-height:1.75}
 .sheet-head{display:flex;align-items:flex-start;gap:6mm;border-bottom:2px solid #1b1b1b;padding-bottom:3mm;margin-bottom:3mm}
 .office{flex:1;text-align:center;font-size:10.5pt;line-height:1.6}
@@ -85,7 +102,7 @@ ol.reqs>li::before{content:attr(data-ord);position:absolute;inset-inline-start:0
 .sign-box{flex:1;text-align:center;font-size:11pt;line-height:1.9}.sign-box .st{font-weight:700;margin-bottom:2mm}
 .notary-box{border:1px solid #9aa8b6;border-radius:4px;padding:2.5mm 4mm;margin-top:3mm;font-size:10.5pt;line-height:1.9;break-inside:avoid}
 .notary-box .nt{font-weight:700;text-align:center;margin-bottom:2mm}
-.doc-note{font-size:9pt;color:#5d6b7a;margin-top:2mm;text-align:center}
+.doc-note{font-size:10.5pt;line-height:1.7;color:#5d6b7a;margin-top:2.5mm;text-align:center}
 @media print{.bar{display:none}body{background:#fff}.sheet{width:auto;min-height:0;padding:0;margin:0}.stamp{display:none}h2.sec{break-after:avoid}ol.paras>li,ol.reqs>li,.clause,.sign,.sign-grid{break-inside:avoid}}
 ''';
 
@@ -103,6 +120,20 @@ String renderPaperHtml(Map<String, dynamic> t, Map<String, String> draft, Map<St
   }
   for (final k in officeKeys) {
     v[k] = ov(k);
+  }
+  // Values can refer to other values (a default that says "{{amount}}"), so
+  // resolve the map against itself before anything is printed.
+  for (var pass = 0; pass < 6; pass++) {
+    var changed = false;
+    for (final k in v.keys.toList()) {
+      final before = v[k] ?? '';
+      final after = _resolve(before, v);
+      if (after != before) {
+        v[k] = after;
+        changed = true;
+      }
+    }
+    if (!changed) break;
   }
 
   final on = ov('officeName'), ln = ov('lawyerName'), gt = ov('gradeText'), sn = ov('syndNo'), sname = ov('syndName'), oa = ov('officeAddr');
@@ -210,5 +241,7 @@ String renderPaperHtml(Map<String, dynamic> t, Map<String, String> draft, Map<St
         html.write(sign(b));
     }
   }
-  return '<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><style>$_css</style></head><body>${standalone ? '<div class="bar"><button onclick="print()">طباعة / حفظ PDF</button></div>' : ''}<div class="sheet">$html</div><script>function f(){var w=innerWidth;document.body.style.zoom=w<830?(w-16)/794:1}f();addEventListener("resize",f);addEventListener("beforeprint",function(){document.body.style.zoom=1});addEventListener("afterprint",f)</script></body></html>';
+  final fontBase = Uri.base.resolve('assets/assets/fonts/').toString();
+  final css = _css.replaceAll('FONTBASE', fontBase);
+  return '<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><style>$css</style></head><body>${standalone ? '<div class="bar"><button onclick="print()">طباعة / حفظ PDF</button></div>' : ''}<div class="sheet">$html</div><script>function f(){var w=innerWidth;document.body.style.zoom=w<830?(w-16)/794:1}f();addEventListener("resize",f);addEventListener("beforeprint",function(){document.body.style.zoom=1});addEventListener("afterprint",f)</script></body></html>';
 }
