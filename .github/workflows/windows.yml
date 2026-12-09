@@ -1,0 +1,37 @@
+name: Build Windows app
+on:
+  push:
+    branches: [main]
+    paths: ['inlaw-src.b64', 'windows/**', '.github/workflows/windows.yml', 'lib/**', 'pubspec.yaml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack source bundle
+        shell: bash
+        run: |
+          if [ -f inlaw-src.b64 ]; then
+            base64 -d inlaw-src.b64 > inlaw-src.tar.gz
+            tar xzf inlaw-src.tar.gz
+            rm inlaw-src.tar.gz
+          fi
+          mkdir -p assets/fonts
+          for f in ibmplexsansarabic/IBMPlexSansArabic-Regular ibmplexsansarabic/IBMPlexSansArabic-Medium ibmplexsansarabic/IBMPlexSansArabic-Semibold amiri/Amiri-Bold; do
+            [ -f assets/fonts/$(basename $f).ttf ] || curl -fsSL -o assets/fonts/$(basename $f).ttf https://raw.githubusercontent.com/google/fonts/main/ofl/$f.ttf || true
+          done
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - name: Build Windows release
+        run: flutter build windows --release
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: in-law-windows
+          path: build/windows/x64/runner/Release/
+          if-no-files-found: warn
