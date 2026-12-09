@@ -6,10 +6,12 @@ import '../core/settings/settings.dart';
 import '../core/theme/app_theme.dart';
 import '../core/widgets/logo.dart';
 import '../features/auth/auth_controller.dart';
+import '../features/community/community_page.dart';
 import '../features/dashboard/dashboard_page.dart';
 import '../features/directory/directory_page.dart';
 import '../features/profile/profile_page.dart';
 import '../features/library/library_page.dart';
+import '../features/messages/messages_page.dart';
 import '../features/sections.dart';
 import '../features/settings/settings_page.dart';
 import '../features/shell/app_shell.dart';
@@ -66,6 +68,10 @@ class _InLawAppState extends State<InLawApp> {
         return const DirectoryPage();
       case 'settings':
         return const SettingsPage();
+      case 'community':
+        return const CommunityPage();
+      case 'messages':
+        return const MessagesPage();
       default:
         return StatusPage(section: s);
     }
