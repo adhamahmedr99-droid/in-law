@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import '../../core/admin.dart';
 import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common.dart';
+import '../admin/admin_page.dart';
+import '../auth/auth_controller.dart';
 import '../sections.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -97,13 +100,29 @@ class SettingsPage extends StatelessWidget {
               ),
           ]),
         ),
+        if (isAdminUid(context.auth.user?.uid))
+          group(
+            context.tr('الإدارة', 'Administration'),
+            context.tr('مقصور على المشرف المحدد من جهة الخادم.',
+                'Limited to the administrator set on the server.'),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FilledButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const AdminPage()),
+                ),
+                icon: const Icon(Icons.admin_panel_settings_outlined),
+                label: Text(context.tr('لوحة الإدارة', 'Admin dashboard')),
+              ),
+            ),
+          ),
         group(
           context.tr('عن هذا الإصدار', 'About this build'),
           null,
           Text(
             context.tr(
-                'in law، الإصدار 0.1.0. إصدار مبكر: الهيكل والهوية والمكتبة القانونية. الخادم (الحسابات وقاعدة البيانات) غير مربوط بعد.',
-                'in law, version 0.1.0. Early build: shell, identity and the legal library. The backend (accounts and database) is not connected yet.'),
+                'in law، الإصدار 0.1.0. إصدار مبكر. الحسابات وقاعدة البيانات مربوطة: المكتبة القانونية، العملاء والأتعاب، الأجندة، المجتمع، الرسائل، والوظائف. رفع الملفات والإشعارات والاشتراكات لم تُبنَ بعد.',
+                'in law, version 0.1.0. Early build. Accounts and the database are connected: legal library, clients and fees, agenda, community, messages, careers. File uploads, notifications and subscriptions are not built yet.'),
             style: t.bodyMedium,
           ),
         ),
