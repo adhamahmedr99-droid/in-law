@@ -36,7 +36,6 @@ class _AppShellState extends State<AppShell> {
 
     final body = Column(children: [
       _TopBar(
-        section: section,
         phone: phone,
         onToggle: phone ? null : () => setState(() => _expanded = !expanded),
         expanded: expanded,
@@ -78,8 +77,7 @@ final _digits = [
 ];
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.section, required this.phone, required this.onToggle, required this.expanded});
-  final AppSection section;
+  const _TopBar({required this.phone, required this.onToggle, required this.expanded});
   final bool phone, expanded;
   final VoidCallback? onToggle;
 
@@ -89,10 +87,10 @@ class _TopBar extends StatelessWidget {
     final s = context.settings;
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      height: phone ? 60 : 68,
+      height: phone ? 62 : 72,
       padding: const EdgeInsetsDirectional.only(start: 12, end: 8),
       decoration: BoxDecoration(
-        color: c.bg,
+        color: c.surface,
         border: Border(bottom: BorderSide(color: c.border)),
       ),
       child: Row(children: [
@@ -104,10 +102,14 @@ class _TopBar extends StatelessWidget {
             icon: const Icon(Icons.menu),
           ),
         Expanded(
-          child: Text(section.title.of(context),
+          child: Text(context.tr('مساحة العمل القانونية', 'LEGAL WORKSPACE'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.headlineSmall),
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: c.muted,
+                    letterSpacing: context.isAr ? 0 : 0.8,
+                    fontWeight: FontWeight.w700,
+                  )),
         ),
         TextButton(
           onPressed: () => s.setLang(context.isAr ? 'en' : 'ar'),
@@ -146,7 +148,7 @@ class _Sidebar extends StatelessWidget {
     return AnimatedContainer(
       duration: dur,
       curve: Curves.easeOutCubic,
-      width: expanded ? 272 : 76,
+      width: expanded ? 284 : 78,
       decoration: BoxDecoration(
         color: c.surface,
         border: BorderDirectional(end: BorderSide(color: c.border)),
@@ -154,7 +156,8 @@ class _Sidebar extends StatelessWidget {
       child: ClipRect(
         child: Column(children: [
           SizedBox(
-            height: 68,
+            // Matches the top bar height so the mark lines up with the top bar row.
+            height: 72,
             child: Padding(
               padding: const EdgeInsetsDirectional.only(start: 17),
               child: Align(
@@ -216,20 +219,26 @@ class _SideItemState extends State<_SideItem> {
             onTap: () => context.go(widget.section.path),
             child: AnimatedContainer(
               duration: dur,
-              height: 46,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+              height: 48,
+              padding: EdgeInsets.symmetric(horizontal: widget.expanded ? 15 : 13),
               decoration: BoxDecoration(
                 color: sel
                     ? c.gold.withValues(alpha: 0.22)
                     : lit
                         ? c.surfaceAlt
                         : Colors.transparent,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: _focus ? c.gold : Colors.transparent),
               ),
               child: Row(children: [
                 Icon(widget.section.icon, size: 22, color: sel ? c.goldText : c.text),
-                const SizedBox(width: 14),
+                // The gap collapses with the sidebar so the icon alone fits in the
+                // 78px rail without a horizontal overflow.
+                AnimatedContainer(
+                  duration: dur,
+                  curve: Curves.easeOutCubic,
+                  width: widget.expanded ? 14 : 0,
+                ),
                 Expanded(
                   child: AnimatedOpacity(
                     duration: dur,
@@ -264,7 +273,7 @@ class _PhoneNav extends StatelessWidget {
     final byId = {for (final s in sections) s.id: s};
     final idx = _main.indexOf(section.id);
     return NavigationBar(
-      height: 66,
+      height: 72,
       selectedIndex: idx < 0 ? 4 : idx,
       onDestinationSelected: (i) {
         if (i < 4) {

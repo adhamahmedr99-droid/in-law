@@ -164,26 +164,26 @@ class PageFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.sizeOf(context).width;
-    final pad = w < 700 ? 16.0 : 32.0;
+    final pad = w < 700 ? 16.0 : (w < 1100 ? 24.0 : 36.0);
     final t = Theme.of(context).textTheme;
     return SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(pad, pad, pad, pad + 24),
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1080),
+            constraints: const BoxConstraints(maxWidth: 1240),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 FadeSlideIn(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(title, style: w < 700 ? t.headlineMedium : t.displaySmall),
+                    Text(title, style: w < 700 ? t.headlineMedium : t.headlineMedium),
                     if (subtitle != null) ...[
                       const SizedBox(height: 6),
                       Text(subtitle!, style: t.bodyLarge?.copyWith(color: context.c.muted)),
                     ],
                   ]),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 22),
                 for (var i = 0; i < children.length; i++)
                   FadeSlideIn(
                     index: i + 1,

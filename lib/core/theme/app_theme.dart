@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 
 /// Brand palette, exactly as specified.
 class Brand {
-  static const deepNavy = Color(0xFF101C2C);
-  static const royalNavy = Color(0xFF17283D);
-  static const gold = Color(0xFFC5A46D);
-  static const ivory = Color(0xFFF3F0E9);
+  static const deepNavy = Color(0xFF14243A);
+  static const royalNavy = Color(0xFF1B304B);
+  static const gold = Color(0xFFB99A68);
+  static const ivory = Color(0xFFF5F7FA);
   static const white = Color(0xFFFFFFFF);
-  static const gray = Color(0xFF6B7380);
-  static const grayLight = Color(0xFFA3ABB9);
+  static const gray = Color(0xFF687587);
+  static const grayLight = Color(0xFFB8C2D0);
   // Darker gold used for text on light backgrounds (contrast).
   static const goldInk = Color(0xFF7A5F2C);
 }
@@ -32,10 +32,10 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color bg, surface, surfaceAlt, border, text, muted, gold, goldText, onGold, hero, onHero;
 
   static const light = AppColors(
-    bg: Brand.ivory,
+    bg: Color(0xFFF4F6F9),
     surface: Brand.white,
-    surfaceAlt: Color(0xFFEAE5DA),
-    border: Color(0xFFDDD6C6),
+    surfaceAlt: Color(0xFFEDF1F5),
+    border: Color(0xFFE2E7EE),
     text: Brand.deepNavy,
     muted: Brand.gray,
     gold: Brand.gold,
@@ -46,10 +46,10 @@ class AppColors extends ThemeExtension<AppColors> {
   );
 
   static const dark = AppColors(
-    bg: Brand.deepNavy,
+    bg: Color(0xFF101C2D),
     surface: Brand.royalNavy,
-    surfaceAlt: Color(0xFF1E3250),
-    border: Color(0xFF2A3F5C),
+    surfaceAlt: Color(0xFF243A55),
+    border: Color(0xFF30445D),
     text: Brand.ivory,
     muted: Brand.grayLight,
     gold: Brand.gold,
@@ -121,6 +121,7 @@ class AppTheme {
       labelMedium: s(body, 13, FontWeight.w500),
       labelSmall: s(body, 12, FontWeight.w500, color: c.muted),
     );
+    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
     return ThemeData(
       useMaterial3: true,
       brightness: b,
@@ -131,6 +132,60 @@ class AppTheme {
       textTheme: text,
       dividerColor: c.border,
       splashFactory: InkRipple.splashFactory,
+      visualDensity: VisualDensity.standard,
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: c.surfaceAlt.withValues(alpha: b == Brightness.light ? 0.62 : 0.48),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+        hintStyle: TextStyle(fontFamily: body, color: c.muted, fontSize: 13.5),
+        labelStyle: TextStyle(fontFamily: body, color: c.muted),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: c.border)),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: c.border)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: c.gold, width: 1.5)),
+        errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFB3423A))),
+        focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFB3423A), width: 1.5)),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: b == Brightness.light ? Brand.deepNavy : Brand.gold,
+          foregroundColor: b == Brightness.light ? Brand.ivory : Brand.deepNavy,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          shape: shape,
+          textStyle: const TextStyle(fontFamily: body, fontWeight: FontWeight.w600, fontSize: 13.5),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: c.text,
+          padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13),
+          side: BorderSide(color: c.border),
+          shape: shape,
+          textStyle: const TextStyle(fontFamily: body, fontWeight: FontWeight.w600, fontSize: 13.5),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: c.goldText,
+          textStyle: const TextStyle(fontFamily: body, fontWeight: FontWeight.w600),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: Brand.deepNavy,
+        contentTextStyle: const TextStyle(fontFamily: body, color: Brand.ivory),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: c.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        titleTextStyle: TextStyle(fontFamily: body, color: c.text, fontSize: 18, fontWeight: FontWeight.w700),
+        contentTextStyle: TextStyle(fontFamily: body, color: c.text, height: 1.65),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      ),
       extensions: [c],
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(color: Brand.deepNavy, borderRadius: BorderRadius.circular(8)),
