@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/firebase/firebase_options.dart';
+import '../profile/profile_media.dart';
 
 enum AccountType { lawyer, student }
 
@@ -107,6 +108,7 @@ class AuthController extends ChangeNotifier {
   PrivateAccount? account; // null until loaded or when the record is missing
   bool accountLoaded = false;
   PublicProfile? published; // the user's own public profile, if published
+  ProfileMedia? media; // the user's own photo and cover, if any
 
   FirebaseAuth get _auth => FirebaseAuth.instance;
   FirebaseFirestore get _db => FirebaseFirestore.instance;
@@ -126,6 +128,7 @@ class AuthController extends ChangeNotifier {
     user = u;
     account = null;
     published = null;
+    media = null;
     accountLoaded = false;
     notifyListeners();
     if (u != null) await reloadRecords();
@@ -146,6 +149,12 @@ class AuthController extends ChangeNotifier {
             );
       final p = await _db.collection('publicProfiles').doc(u.uid).get();
       published = PublicProfile.fromDoc(p);
+      try {
+        final m = await _db.collection('profileMedia').doc(u.uid).get();
+        media = ProfileMedia.fromDoc(m);
+      } catch (_) {
+        media = null; // a missing or refused media record never blocks the account
+      }
       accountLoaded = true;
     } catch (_) {
       accountLoaded = false;
@@ -219,6 +228,27 @@ class AuthController extends ChangeNotifier {
     await reloadRecords();
   }
 
+  /// Saves the profile photo. The bytes are already a compressed base64 JPEG
+  /// made in the browser; nothing here re-encodes them.
+  Future<void> savePhoto(String base64) => _saveMedia({'photo': base64});
+
+  /// Saves the cover image, same shape as [savePhoto].
+  Future<void> saveCover(String base64) => _saveMedia({'cover': base64});
+
+  Future<void> removePhoto() => _saveMedia({'photo': FieldValue.delete()});
+
+  Future<void> removeCover() => _saveMedia({'cover': FieldValue.delete()});
+
+  Future<void> _saveMedia(Map<String, Object?> data) async {
+    final u = _auth.currentUser;
+    if (u == null) throw AuthFailure('سجّل الدخول أولاً.', 'Sign in first.');
+    await _run(() => _db.collection('profileMedia').doc(u.uid).set({
+          ...data,
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true)));
+    await reloadRecords();
+  }
+
   Future<void> unpublish() async {
     final u = _auth.currentUser;
     if (u == null) return;
@@ -248,6 +278,11 @@ class AuthController extends ChangeNotifier {
         throw FirebaseAuthException(code: 'requires-recent-login');
       }
       await _db.collection('publicProfiles').doc(u.uid).delete();
+      try {
+        await _db.collection('profileMedia').doc(u.uid).delete();
+      } catch (_) {
+        // the images must not block deleting the account itself
+      }
       await _db.collection('users').doc(u.uid).delete();
       await u.delete();
     });

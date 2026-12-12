@@ -5,6 +5,8 @@ import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common.dart';
 import '../auth/auth_controller.dart';
+import '../profile/avatar.dart';
+import '../profile/profile_media.dart';
 
 class DirectoryPage extends StatefulWidget {
   const DirectoryPage({super.key});
@@ -16,6 +18,9 @@ class _DirectoryPageState extends State<DirectoryPage> {
   Future<List<PublicProfile>>? _f;
   String q = '';
   String? _uid;
+  // One read per member card, kept for the life of the page so rebuilding the
+  // grid never re-fetches the same picture.
+  final Map<String, Future<ProfileMedia?>> _media = {};
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +84,15 @@ class _DirectoryPageState extends State<DirectoryPage> {
                 HoverCard(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
+                      FutureBuilder<ProfileMedia?>(
+                        future: _media.putIfAbsent(p.uid, () => fetchProfileMedia(p.uid)),
+                        builder: (context, msnap) => MemberAvatar(
+                          name: p.displayName,
+                          bytes: msnap.data?.photoBytes,
+                          size: 44,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
                       Expanded(child: Text(p.displayName, style: t.titleMedium)),
                       StatusChip(label: p.accountType == AccountType.student ? context.tr('طالب حقوق', 'Law student') : context.tr('محامٍ', 'Lawyer')),
                     ]),

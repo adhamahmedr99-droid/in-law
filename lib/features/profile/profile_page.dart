@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../core/firebase/firebase_options.dart';
 import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common.dart';
 import '../auth/auth_controller.dart';
+import 'media_card.dart';
 
 Widget _card(BuildContext context, {required List<Widget> children}) {
   final c = context.c;
@@ -80,6 +80,7 @@ class ProfilePage extends StatelessWidget {
       title: title,
       subtitle: a.user!.email,
       children: [
+        const MediaCard(),
         _AccountCard(key: ValueKey('acc-${a.user!.uid}-${a.accountLoaded}-${a.account?.displayName}')),
         if (a.account != null) _PublicCard(key: ValueKey('pub-${a.published?.headline}-${a.published != null}')),
         _DangerCard(),
@@ -437,10 +438,8 @@ class _PublicCardState extends State<_PublicCard> {
         const SizedBox(width: 8),
         Expanded(
             child: Text(
-                uploadsAvailable
-                    ? ''
-                    : context.tr('رفع الصور والمستندات غير متاح حالياً. لم يُفعَّل التخزين بعد.',
-                        'Uploading photos and documents is not available. File storage is not switched on yet.'),
+                context.tr('صورتك وصورة الغلاف متاحتان أعلاه. رفع الملفات والمستندات (السيرة الذاتية وغيرها) ما زال يحتاج تخزين ملفات مدفوعاً ولم يُفعَّل بعد.',
+                    'Your photo and cover are available above. Uploading files and documents (a CV and the like) still needs paid file storage and is not switched on yet.'),
                 style: t.bodySmall)),
       ]),
     ]);

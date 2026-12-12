@@ -12,6 +12,8 @@ const firebaseWebOptions = FirebaseOptions(
   appId: '1:1065607154301:web:3b664d2b5e82779e523f14',
 );
 
-/// Uploads (Storage) are not available: no bucket exists and billing is not
-/// approved. Every upload UI must check this flag and say so plainly.
-const uploadsAvailable = false;
+/// There is no Cloud Storage bucket: Storage needs the Blaze plan and billing is
+/// not approved. Profile photos and covers therefore live in Firestore as
+/// compressed images (see features/profile/profile_media.dart). Uploading files
+/// and documents (a CV, a scanned paper) still needs paid Storage and stays
+/// labelled as unavailable wherever it would appear.
