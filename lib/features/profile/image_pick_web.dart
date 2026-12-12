@@ -26,12 +26,19 @@ Future<PickedImage?> pickAndResizeImage({
   final input = web.document.createElement('input') as web.HTMLInputElement
     ..type = 'file'
     ..accept = 'image/*';
+  input.style.display = 'none';
+  // The element is attached while the picker is open so the browser keeps it
+  // alive, and removed again as soon as a file is chosen or the dialog closes.
+  web.document.body?.append(input);
 
   final chosen = Completer<web.File?>();
   input.onchange = ((web.Event _) {
-    if (!chosen.isCompleted) chosen.complete(input.files?.item(0));
+    final f = input.files?.item(0);
+    input.remove();
+    if (!chosen.isCompleted) chosen.complete(f);
   }).toJS;
   input.oncancel = ((web.Event _) {
+    input.remove();
     if (!chosen.isCompleted) chosen.complete(null);
   }).toJS;
   input.click();
