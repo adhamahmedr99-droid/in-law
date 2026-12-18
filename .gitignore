@@ -1,2 +1,5 @@
 assets/fonts/
 *.tar.gz
+node_modules/
+firestore-debug.log
+firebase-debug.log

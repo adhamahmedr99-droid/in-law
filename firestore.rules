@@ -1,0 +1,229 @@
+rules_version = '2';
+
+// Firestore security rules for the in-law app (Firebase project in-law-566d4).
+//
+// Collections the Flutter client (lib/) uses:
+//   users/{uid}                         private account record
+//     users/{uid}/clients/{id}          own clients (workspace)
+//     users/{uid}/agenda/{id}           own agenda
+//     users/{uid}/office/main           office details used on papers
+//     users/{uid}/drafts/{id}           saved paper drafts
+//     users/{uid}/reads/{threadId}      last-read marker per conversation
+//   publicProfiles/{uid}                published directory profile
+//   profileMedia/{uid}                  profile photo / cover (base64 JPEG)
+//   communityPosts/{id}                 community feed
+//     communityPosts/{id}/replies/{id}  replies
+//   communityChat/{id}                  shared room messages
+//   reports/{id}                        content reports (admin only)
+//   jobPosts/{id}                       job listings
+//     jobPosts/{id}/applications/{uid}  one application per applicant
+//   dmThreads/{id}                      private conversations (uids[2])
+//     dmThreads/{id}/messages/{id}      messages
+//
+// The admin uid list also lives in lib/core/admin.dart (kAdminUids). These
+// rules are the real gate: an administrator must be added in both places.
+//
+// Keep this file in step with the rules deployed in the Firebase console. If
+// the console holds rules for a path that is missing here, add it rather than
+// deploying over it.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function uid() {
+      return request.auth.uid;
+    }
+    function adminUids() {
+      return ['DQIDBR0vHoXjWhxMJr0PtZw3aal1'];
+    }
+    function isAdmin() {
+      return signedIn() && uid() in adminUids();
+    }
+    // The client sends authorName from the account display name, falling back
+    // to the sign-in email while the account record is incomplete. Accept
+    // either, so nobody can post under someone else's name.
+    function nameIsMine(name) {
+      return name is string && (
+        name == request.auth.token.email ||
+        name == (exists(/databases/$(database)/documents/users/$(uid()))
+          ? get(/databases/$(database)/documents/users/$(uid())).data.displayName
+          : '')
+      );
+    }
+    function textOk(value, maxLen) {
+      return value is string && value.size() > 0 && value.size() <= maxLen;
+    }
+
+    // ---------------------------------------------------------------- members
+
+    match /users/{userId} {
+      allow read: if isAdmin() || (signedIn() && uid() == userId);
+      allow create, update: if signedIn() && uid() == userId
+        && request.resource.data.keys().hasOnly(['displayName', 'accountType', 'phone', 'email', 'updatedAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 80
+        && request.resource.data.accountType in ['lawyer', 'student']
+        && request.resource.data.phone is string
+        && request.resource.data.email is string;
+      allow delete: if signedIn() && uid() == userId;
+
+      // Everything below /users/{uid} belongs to that member alone.
+      match /clients/{clientId} {
+        allow read, write: if signedIn() && uid() == userId;
+      }
+      match /agenda/{entryId} {
+        allow read, write: if signedIn() && uid() == userId;
+      }
+      match /office/{docId} {
+        allow read, write: if signedIn() && uid() == userId;
+      }
+      match /drafts/{draftId} {
+        allow read, write: if signedIn() && uid() == userId;
+      }
+      match /reads/{threadId} {
+        allow read, write: if signedIn() && uid() == userId;
+      }
+    }
+
+    // ------------------------------------------------------- published profile
+
+    match /publicProfiles/{userId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && uid() == userId
+        && request.resource.data.keys().hasOnly(
+             ['displayName', 'accountType', 'headline', 'governorate', 'specialization', 'bio', 'updatedAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 80
+        && request.resource.data.accountType in ['lawyer', 'student']
+        && request.resource.data.headline is string
+        && request.resource.data.headline.size() <= 160
+        && request.resource.data.bio is string
+        && request.resource.data.bio.size() <= 3000;
+      allow delete: if (signedIn() && uid() == userId) || isAdmin();
+    }
+
+    match /profileMedia/{userId} {
+      // Photo and cover are base64 JPEGs: the client keeps them under 240k and
+      // 420k characters, so 600k leaves headroom and still fits one document.
+      allow read: if isAdmin() || (signedIn() && uid() == userId);
+      allow write: if ((signedIn() && uid() == userId) || isAdmin())
+        && request.resource.data.keys().hasOnly(['photo', 'cover', 'updatedAt'])
+        && (!('photo' in request.resource.data) || (request.resource.data.photo is string && request.resource.data.photo.size() <= 600000))
+        && (!('cover' in request.resource.data) || (request.resource.data.cover is string && request.resource.data.cover.size() <= 600000));
+    }
+
+    // -------------------------------------------------------------- community
+
+    match /communityPosts/{postId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['authorUid', 'authorName', 'text', 'createdAt'])
+        && request.resource.data.authorUid == uid()
+        && nameIsMine(request.resource.data.authorName)
+        && textOk(request.resource.data.text, 2000);
+      allow update, delete: if isAdmin() || (signedIn() && resource.data.authorUid == uid());
+
+      match /replies/{replyId} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['authorUid', 'authorName', 'text', 'createdAt'])
+          && request.resource.data.authorUid == uid()
+          && nameIsMine(request.resource.data.authorName)
+          && textOk(request.resource.data.text, 2000);
+        allow update, delete: if isAdmin() || (signedIn() && resource.data.authorUid == uid());
+      }
+    }
+
+    match /communityChat/{messageId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['authorUid', 'authorName', 'text', 'createdAt'])
+        && request.resource.data.authorUid == uid()
+        && nameIsMine(request.resource.data.authorName)
+        && textOk(request.resource.data.text, 2000);
+      // Room messages stay in place: only an administrator may remove one.
+      allow update, delete: if isAdmin();
+    }
+
+    match /reports/{reportId} {
+      allow read: if isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['kind', 'targetPath', 'reporterUid', 'reason', 'createdAt'])
+        && request.resource.data.reporterUid == uid()
+        && request.resource.data.kind is string
+        && request.resource.data.targetPath is string
+        && textOk(request.resource.data.reason, 1000);
+      allow update, delete: if false;
+    }
+
+    // ----------------------------------------------------------------- careers
+
+    match /jobPosts/{postId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(
+             ['authorUid', 'officeName', 'title', 'governorate', 'kind', 'description', 'createdAt'])
+        && request.resource.data.authorUid == uid()
+        && textOk(request.resource.data.title, 140)
+        && textOk(request.resource.data.officeName, 140)
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 5000;
+      allow update, delete: if isAdmin() || (signedIn() && resource.data.authorUid == uid());
+
+      match /applications/{applicantUid} {
+        allow read: if isAdmin()
+          || (signedIn() && (
+                uid() == applicantUid ||
+                uid() == get(/databases/$(database)/documents/jobPosts/$(postId)).data.authorUid));
+        allow create: if signedIn()
+          && uid() == applicantUid
+          && request.resource.data.keys().hasOnly(['applicantUid', 'applicantName', 'note', 'cvLink', 'createdAt'])
+          && request.resource.data.applicantUid == uid()
+          && nameIsMine(request.resource.data.applicantName)
+          && request.resource.data.note is string
+          && request.resource.data.note.size() <= 2000
+          && request.resource.data.cvLink is string
+          && request.resource.data.cvLink.size() <= 500;
+        allow update: if false;
+        allow delete: if isAdmin() || (signedIn() && uid() == applicantUid);
+      }
+    }
+
+    // ---------------------------------------------------------- conversations
+
+    match /dmThreads/{threadId} {
+      allow read: if signedIn() && uid() in resource.data.uids;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uids', 'lastText', 'lastAt', 'lastUid'])
+        && request.resource.data.uids.size() == 2
+        && uid() in request.resource.data.uids
+        && request.resource.data.lastText is string
+        && request.resource.data.lastText.size() <= 4000
+        && request.resource.data.lastUid == uid();
+      // Either side may bump the thread summary; membership is fixed.
+      allow update: if signedIn()
+        && uid() in resource.data.uids
+        && request.resource.data.uids == resource.data.uids
+        && request.resource.data.lastUid == uid()
+        && request.resource.data.lastText is string
+        && request.resource.data.lastText.size() <= 4000;
+      allow delete: if isAdmin();
+
+      match /messages/{messageId} {
+        allow read: if signedIn()
+          && uid() in get(/databases/$(database)/documents/dmThreads/$(threadId)).data.uids;
+        allow create: if signedIn()
+          && uid() in get(/databases/$(database)/documents/dmThreads/$(threadId)).data.uids
+          && request.resource.data.keys().hasOnly(['authorUid', 'text', 'createdAt'])
+          && request.resource.data.authorUid == uid()
+          && textOk(request.resource.data.text, 4000);
+        allow update, delete: if isAdmin();
+      }
+    }
+  }
+}
