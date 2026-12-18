@@ -1,0 +1,40 @@
+name: Firestore rules tests
+
+# Runs the rules unit tests on every pull request that touches the rules, the
+# Firebase config or the tests themselves. Nothing here deploys: the emulator
+# is local to the runner.
+
+on:
+  pull_request:
+    paths:
+      - 'firestore.rules'
+      - 'firebase.json'
+      - '.firebaserc'
+      - 'test/firestore/**'
+      - 'package.json'
+      - '.github/workflows/firestore-rules.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install test dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run Firestore rules tests
+        run: npm run test:rules
